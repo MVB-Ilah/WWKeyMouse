@@ -1,0 +1,447 @@
+﻿<ui:FluentWindow
+    x:Class="WWKeyMouse.Settings.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:local="clr-namespace:WWKeyMouse.Settings"
+    Title="WWKeyMouse - Cài đặt"
+    Width="800" Height="580" MinWidth="660" MinHeight="440"
+    WindowStartupLocation="CenterScreen"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="Mica"
+    WindowCornerPreference="DoNotRound"
+    Icon="pack://application:,,,/app.ico"
+    FocusManager.FocusedElement="{Binding ElementName=FirstTab}"
+    PreviewKeyDown="OnPreviewKeyDown"
+    Closed="OnClosed">
+
+    <Window.InputBindings>
+        <KeyBinding Key="S" Modifiers="Control" Command="{x:Static local:MainWindow.SaveCommand}" />
+        <KeyBinding Key="O" Modifiers="Control" Command="{x:Static local:MainWindow.ImportCommand}" />
+        <KeyBinding Key="E" Modifiers="Control" Command="{x:Static local:MainWindow.ExportCommand}" />
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static local:MainWindow.SaveCommand}" Executed="OnSave" />
+        <CommandBinding Command="{x:Static local:MainWindow.ImportCommand}" Executed="OnImport" />
+        <CommandBinding Command="{x:Static local:MainWindow.ExportCommand}" Executed="OnExport" />
+    </Window.CommandBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Title="WWKeyMouse - điều khiển chuột bằng bàn phím" Grid.Row="0">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/app.ico" Width="16" Height="16" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <!-- Thông báo: lỗi validate, đã lưu, đang chờ gán phím -->
+        <ui:InfoBar Grid.Row="1" Margin="20,0,20,6" IsClosable="False"
+                    IsOpen="{Binding Message, Converter={x:Static local:MainWindow.NotEmpty}}"
+                    Message="{Binding Message}"
+                    Severity="{Binding MessageIsError, Converter={x:Static local:MainWindow.ErrorSeverity}}" />
+
+        <!-- Cấu hình: mẫu có sẵn + đã lưu. Chọn (hoặc gõ tên mới) rồi bấm nút - không tự nạp khi lướt mũi tên. -->
+        <DockPanel Grid.Row="2" Margin="20,0,20,6">
+            <Label DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,12,0" Target="{Binding ElementName=ProfileBox}">
+                <AccessText Text="Cấu _hình:" />
+            </Label>
+            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Xoá" Icon="{ui:SymbolIcon Delete16}" Click="OnDeleteProfile"
+                       ToolTip="Xoá cấu hình đã lưu đang chọn (không xoá được mẫu)" />
+            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Lưu thành cấu hình" Icon="{ui:SymbolIcon SaveCopy24}" Click="OnSaveProfile"
+                       ToolTip="Gõ tên mới vào ô rồi bấm - lưu toàn bộ cài đặt đang hiện" />
+            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Nạp" Appearance="Primary" Click="OnLoadProfile"
+                       ToolTip="Mẫu: chỉ thay bảng phím và cách bật/tắt. Đã lưu: thay toàn bộ. Bấm Lưu (Ctrl+S) để áp dụng." />
+            <ComboBox x:Name="ProfileBox" IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Label"
+                      ItemsSource="{Binding Profiles}" DisplayMemberPath="Label"
+                      SelectedItem="{Binding SelectedProfile}" Text="{Binding ProfileText, UpdateSourceTrigger=PropertyChanged}"
+                      AutomationProperties.Name="Cấu hình" />
+        </DockPanel>
+
+        <TabControl Grid.Row="3" Style="{StaticResource PivotTabs}">
+
+            <!-- ═══════════ Chung ═══════════ -->
+            <TabItem x:Name="FirstTab">
+                <TabItem.Header><AccessText Text="_Chung" /></TabItem.Header>
+                <ScrollViewer Style="{StaticResource TabScroll}">
+                    <StackPanel>
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="Trạng thái" />
+                            <DockPanel>
+                                <ui:Button DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Top"
+                                           Content="Khởi động lõi" Appearance="Primary" Click="OnStartCore"
+                                           Visibility="{Binding CoreRunning, Converter={x:Static local:MainWindow.NotVisible}}" />
+                                <StackPanel>
+                                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap"
+                                               Text="{Binding CoreRunning, Converter={x:Static local:MainWindow.CoreStatus}, Mode=OneWay}" />
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                                               Text="Icon khay: xanh = bật, xám = tắt, cam = tạm dừng. Bấm vào icon (hoặc Win+B rồi Enter) để bật/tắt nhanh; mở menu khay bằng chuột phải hoặc Win+B rồi Shift+F10." />
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+
+                        <Border Style="{StaticResource Rule}" />
+
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="Bật / tắt chế độ chuột" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Khi chế độ chuột bật, các phím đã gán không còn tới app (mũi tên không lướt trang được). Tắt để dùng phím bình thường." />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170" />
+                                    <ColumnDefinition Width="240" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition /><RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Cách bật tắt" />
+                                <ComboBox Grid.Column="1" ItemsSource="{x:Static local:MainViewModel.ToggleModeOptions}" DisplayMemberPath="Label"
+                                          SelectedValuePath="Value" SelectedValue="{Binding ToggleMode}"
+                                          AutomationProperties.Name="Cách bật tắt" />
+                                <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Margin="0,12,0,0" Text="Phím bật/tắt"
+                                           Visibility="{Binding IsToggleMode, Converter={StaticResource BoolToVis}}" />
+                                <ui:Button Grid.Row="1" Grid.Column="1" Margin="0,12,0,0" HorizontalAlignment="Stretch"
+                                           Content="{Binding ToggleKey}" Click="OnCaptureToggleKey"
+                                           Visibility="{Binding IsToggleMode, Converter={StaticResource BoolToVis}}"
+                                           AutomationProperties.Name="Gán phím bật tắt" />
+                            </Grid>
+                            <CheckBox Margin="0,16,0,0" Content="Bật chế độ chuột ngay khi khởi động" IsChecked="{Binding StartEnabled}" />
+                            <CheckBox Margin="0,6,0,0" Content="Phát tiếng 'bíp' khi bật/tắt, đổi lớp hoặc tạm dừng" IsChecked="{Binding Beep}" />
+                        </StackPanel>
+
+                        <Border Style="{StaticResource Rule}" />
+
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="Khởi động" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="App chạy quyền thường không điều khiển được cửa sổ chạy quyền admin (Windows chặn). Bật 'quyền admin' để lõi tự chạy với quyền cao nhất lúc đăng nhập - cần xác nhận UAC một lần." />
+                            <ui:ToggleSwitch Content="Khởi động cùng Windows" IsChecked="{Binding AutoStart}" Click="OnAutoStartClick" />
+                            <ui:ToggleSwitch Margin="0,10,0,0" Content="Khởi động cùng Windows với quyền admin" IsChecked="{Binding AdminStart}" Click="OnAdminStartClick" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ═══════════ Gán phím ═══════════ -->
+            <TabItem>
+                <TabItem.Header><AccessText Text="_Gán phím" /></TabItem.Header>
+                <ScrollViewer Style="{StaticResource TabScroll}">
+                    <StackPanel>
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="Bảng phím" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Bấm nút phím (Enter) rồi nhấn phím muốn gán, Esc để huỷ. Phím click: bấm = click, giữ = nhấn giữ, bấm nhanh 2 lần = double-click; giữ phím click rồi bấm phím hướng để kéo vùng chọn." />
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Style="{StaticResource ColumnHead}" Text="Hành động" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource ColumnHead}" Text="Phím" />
+                                <TextBlock Grid.Column="2" Style="{StaticResource ColumnHead}" Text="Giữ kèm phím bổ trợ" />
+                                <TextBlock Grid.Column="3" Style="{StaticResource ColumnHead}" Text="Lớp" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Rows}" KeyboardNavigation.TabNavigation="Continue">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type local:BindingRow}">
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="200" />
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="160" />
+                                                <ColumnDefinition Width="130" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox Grid.Column="0" Margin="0,0,8,0"
+                                                      ItemsSource="{x:Static local:MainViewModel.ActionOptions}" DisplayMemberPath="Label"
+                                                      SelectedValuePath="Value" SelectedValue="{Binding Action}"
+                                                      AutomationProperties.Name="Hành động" />
+                                            <ui:Button Grid.Column="1" Margin="0,0,8,0" HorizontalAlignment="Stretch"
+                                                       Content="{Binding Key}" Click="OnCaptureKey"
+                                                       AutomationProperties.Name="Gán phím" />
+                                            <DockPanel Grid.Column="2" Margin="0,0,8,0">
+                                                <ui:Button DockPanel.Dock="Right" Margin="4,0,0,0" Click="OnClearModifier"
+                                                           Icon="{ui:SymbolIcon Dismiss16}"
+                                                           ToolTip="Bỏ phím bổ trợ" AutomationProperties.Name="Bỏ phím bổ trợ" />
+                                                <ui:Button HorizontalAlignment="Stretch" Content="{Binding ModifierLabel}" Click="OnCaptureModifier"
+                                                           AutomationProperties.Name="Gán phím bổ trợ" />
+                                            </DockPanel>
+                                            <ComboBox Grid.Column="3" Margin="0,0,8,0"
+                                                      ItemsSource="{x:Static local:MainViewModel.LayerOptions}" DisplayMemberPath="Label"
+                                                      SelectedValuePath="Value" SelectedValue="{Binding Layer}"
+                                                      AutomationProperties.Name="Lớp" />
+                                            <ui:Button Grid.Column="4" HorizontalAlignment="Left" Content="Xoá"
+                                                       Icon="{ui:SymbolIcon Delete16}" Click="OnRemoveRow"
+                                                       AutomationProperties.Name="Xoá dòng" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ui:Button Margin="0,8,0,0" Content="Thêm phím" Icon="{ui:SymbolIcon Add16}" Click="OnAddRow" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ═══════════ Tốc độ ═══════════ -->
+            <TabItem>
+                <TabItem.Header><AccessText Text="_Tốc độ" /></TabItem.Header>
+                <ScrollViewer Style="{StaticResource TabScroll}">
+                    <StackPanel Style="{StaticResource Group}">
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="Tốc độ di chuột" />
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Bấm thả nhanh = đi một bước nhỏ để chỉnh chính xác. Giữ = chạy liên tục và tăng tốc dần. Thanh trượt chỉnh được bằng phím mũi tên khi chế độ chuột tắt." />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="80" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="36" /><RowDefinition Height="36" /><RowDefinition Height="36" /><RowDefinition Height="36" /><RowDefinition Height="36" /><RowDefinition Height="36" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Style="{StaticResource FieldLabel}" Text="Bước mỗi lần bấm (px)" />
+                            <Slider Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Minimum="1" Maximum="50" SmallChange="1" LargeChange="5"
+                                    IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding TapStepPx}" AutomationProperties.Name="Bước mỗi lần bấm" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Style="{StaticResource Readout}" Text="{Binding TapStepPx}" />
+
+                            <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="Giữ bao lâu thì chạy liên tục (ms)" />
+                            <Slider Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="1000" SmallChange="10" LargeChange="50"
+                                    IsSnapToTickEnabled="True" TickFrequency="10" Value="{Binding HoldDelayMs}" AutomationProperties.Name="Độ trễ giữ" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource Readout}" Text="{Binding HoldDelayMs}" />
+
+                            <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Text="Tốc độ ban đầu (px/giây)" />
+                            <Slider Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" Minimum="20" Maximum="3000" SmallChange="10" LargeChange="100"
+                                    IsSnapToTickEnabled="True" TickFrequency="10" Value="{Binding StartSpeed}" AutomationProperties.Name="Tốc độ ban đầu" />
+                            <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource Readout}" Text="{Binding StartSpeed}" />
+
+                            <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="Tốc độ tối đa (px/giây)" />
+                            <Slider Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" Minimum="100" Maximum="6000" SmallChange="50" LargeChange="250"
+                                    IsSnapToTickEnabled="True" TickFrequency="50" Value="{Binding MaxSpeed}" AutomationProperties.Name="Tốc độ tối đa" />
+                            <TextBlock Grid.Row="3" Grid.Column="2" Style="{StaticResource Readout}" Text="{Binding MaxSpeed}" />
+
+                            <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="Thời gian tăng tốc (ms)" />
+                            <Slider Grid.Row="4" Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="3000" SmallChange="50" LargeChange="250"
+                                    IsSnapToTickEnabled="True" TickFrequency="50" Value="{Binding AccelMs}" AutomationProperties.Name="Thời gian tăng tốc" />
+                            <TextBlock Grid.Row="4" Grid.Column="2" Style="{StaticResource Readout}" Text="{Binding AccelMs}" />
+
+                            <TextBlock Grid.Row="5" Style="{StaticResource FieldLabel}" Text="Tốc độ camera trong game (%)" ToolTip="Khi game ẩn và khoá con trỏ để xoay camera, bước di được nhân với tỷ lệ này." />
+                            <Slider Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" Minimum="5" Maximum="200" SmallChange="5" LargeChange="25"
+                                    IsSnapToTickEnabled="True" TickFrequency="5" Value="{Binding CameraSpeedPercent}" AutomationProperties.Name="Tốc độ camera trong game" />
+                            <TextBlock Grid.Row="5" Grid.Column="2" Style="{StaticResource Readout}" Text="{Binding CameraSpeedPercent}" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ═══════════ App & game ═══════════ -->
+            <TabItem>
+                <TabItem.Header><AccessText Text="_App &amp; game" /></TabItem.Header>
+                <ScrollViewer Style="{StaticResource TabScroll}">
+                    <StackPanel>
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="An toàn khi chơi game" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Game có anti-cheat: lõi gỡ hẳn hook bàn phím để tránh bị coi là gian lận." />
+                            <CheckBox Content="Tạm dừng hẳn khi game có anti-cheat chạy toàn màn hình (khuyên bật)" IsChecked="{Binding PauseOnAntiCheat}" />
+                            <CheckBox Margin="0,6,0,0" Content="Tạm dừng ở mọi cửa sổ toàn màn hình (game, video F11)" IsChecked="{Binding PauseOnFullscreen}" />
+                        </StackPanel>
+
+                        <Border Style="{StaticResource Rule}" />
+
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="Điều khiển từ xa" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Khi điều khiển máy từ xa (Parsec, AnyDesk) hoặc dùng bàn phím ảo, phím đến từ phần mềm chứ không từ bàn phím thật. Chỉ tắt mục này khi một công cụ đổi phím (AutoHotkey…) bị đụng độ." />
+                            <CheckBox Content="Nhận phím từ điều khiển từ xa và bàn phím ảo" IsChecked="{Binding AcceptInjectedKeys}" />
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0"
+                                       Text="Parsec không truyền con trỏ của máy này vào hình ảnh, nên con trỏ di bằng phím trông như đứng yên. Khi chế độ chuột bật, mục dưới làm con trỏ hệ thống trong suốt và vẽ một mũi tên đúng chỗ con trỏ thật mà Parsec thấy được - trên màn hình chỉ còn một con trỏ. Tắt chế độ chuột là trở lại bình thường. Trong lúc app chạy, mục này cũng tắt &quot;Ẩn con trỏ khi gõ&quot; của Windows (con trỏ bị ẩn khiến Parsec khoá chuột)." />
+                            <CheckBox Content="Một con trỏ thấy được qua Parsec khi bật chế độ chuột" IsChecked="{Binding ShowPointer}" />
+                        </StackPanel>
+
+                        <Border Style="{StaticResource Rule}" />
+
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="Cách di chuột" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Tương đối dành cho game chỉ đọc chuyển động chuột (Raw Input) - con trỏ đi theo gia tốc chuột của Windows." />
+                            <ComboBox HorizontalAlignment="Left" MinWidth="400" ItemsSource="{x:Static local:MainViewModel.MoveModeOptions}" DisplayMemberPath="Label"
+                                      SelectedValuePath="Value" SelectedValue="{Binding MoveMode}" AutomationProperties.Name="Cách di chuột" />
+                        </StackPanel>
+
+                        <Border Style="{StaticResource Rule}" />
+
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="Danh sách app" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Tên exe, mỗi dòng một app (vd: excel, code). Ở app loại trừ, mọi phím đi thẳng vào app. Chọn app đang mở rồi bấm nút để thêm nhanh." />
+                            <DockPanel Margin="0,0,0,16">
+                                <ui:Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Thêm vào Tương đối" Click="OnAddRelative" />
+                                <ui:Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Thêm vào Chỉ bật" Click="OnAddOnly" />
+                                <ui:Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Thêm vào Loại trừ" Click="OnAddExcluded" />
+                                <ComboBox x:Name="RunningApps" IsEditable="True" DropDownOpened="OnRefreshApps"
+                                          AutomationProperties.Name="Chọn app đang mở" />
+                            </DockPanel>
+
+                            <UniformGrid Columns="3">
+                                <StackPanel Margin="0,0,8,0">
+                                    <TextBlock Style="{StaticResource ColumnHead}" Margin="0,0,0,6" Text="Loại trừ (lõi tự tắt)" />
+                                    <TextBox Text="{Binding ExcludedApps, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                                             MinHeight="100" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="App loại trừ" />
+                                </StackPanel>
+                                <StackPanel Margin="4,0">
+                                    <TextBlock Style="{StaticResource ColumnHead}" Margin="0,0,0,6" Text="Chỉ bật ở (trống = mọi app)" />
+                                    <TextBox Text="{Binding OnlyApps, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                                             MinHeight="100" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Chỉ bật ở các app" />
+                                </StackPanel>
+                                <StackPanel Margin="8,0,0,0">
+                                    <TextBlock Style="{StaticResource ColumnHead}" Margin="0,0,0,6" Text="Luôn di chuyển tương đối" />
+                                    <TextBox Text="{Binding RelativeApps, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                                             MinHeight="100" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="App di chuyển tương đối" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ═══════════ Theo dõi ═══════════ -->
+            <TabItem DataContext="{Binding Monitor}" AutomationProperties.Name="Theo dõi">
+                <TabItem.Header><AccessText Text="Th_eo dõi" /></TabItem.Header>
+                <DockPanel Margin="20,10,20,6">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap"
+                                   Text="Ghi lại mọi thao tác chuột/phím và nguồn của nó: thiết bị thật (kể cả chuột/phím ảo của Parsec), phần mềm bơm vào (WWKeyMouse được nhận ra; app khác chỉ hiện mã), hoặc app tự dời con trỏ. Windows không cho biết chính xác app nào bơm input - xem thêm 'App trên cùng' và danh sách công cụ đang chạy. Nhật ký ghi cả tên phím bấm, chỉ nằm trong bộ nhớ tới khi bạn xuất file." />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,8">
+                            <ui:Button Content="Bắt đầu" Appearance="Primary" Icon="{ui:SymbolIcon Play16}" Click="OnMonitorStart"
+                                       Visibility="{Binding IsRunning, Converter={x:Static local:MainWindow.NotVisible}}" />
+                            <ui:Button Content="Dừng" Icon="{ui:SymbolIcon Stop16}" Click="OnMonitorStop"
+                                       Visibility="{Binding IsRunning, Converter={x:Static local:MainWindow.Visible}}" />
+                            <ui:Button Margin="8,0,0,0" Content="Xoá nhật ký" Icon="{ui:SymbolIcon Delete16}" Click="OnMonitorClear" />
+                            <ui:Button Margin="8,0,0,0" Content="Xuất file…" Icon="{ui:SymbolIcon ArrowExportUp24}" Click="OnMonitorExport" />
+                            <ui:Button Margin="8,0,0,0" Content="Quét lại công cụ" Icon="{ui:SymbolIcon ArrowClockwise16}" Click="OnMonitorTools" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Công cụ có thể chen vào chuột/phím đang chạy:" />
+                        <ItemsControl ItemsSource="{Binding Tools}" Margin="0,2,0,6">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" /></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    </StackPanel>
+                    <ListView ItemsSource="{Binding Entries}" AutomationProperties.Name="Nhật ký chuột và phím"
+                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Giờ" Width="88" DisplayMemberBinding="{Binding Time, StringFormat='HH:mm:ss.fff'}" />
+                                <GridViewColumn Header="Loại" Width="80" DisplayMemberBinding="{Binding Kind}" />
+                                <GridViewColumn Header="Nguồn" Width="220" DisplayMemberBinding="{Binding Source}" />
+                                <GridViewColumn Header="Chi tiết" Width="190" DisplayMemberBinding="{Binding Detail}" />
+                                <GridViewColumn Header="App trên cùng" Width="130" DisplayMemberBinding="{Binding App}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </TabItem>
+
+            <!-- ═══════════ Thông tin ═══════════ -->
+            <TabItem AutomationProperties.Name="Thông tin">
+                <TabItem.Header><AccessText Text="Thông t_in" /></TabItem.Header>
+                <ScrollViewer Style="{StaticResource TabScroll}">
+                    <StackPanel>
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="WWKeyMouse" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Điều khiển chuột bằng bàn phím - cho máy không dùng được chuột, kể cả khi điều khiển từ xa qua Parsec." />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Phiên bản" />
+                                <TextBox Grid.Column="1" IsReadOnly="True" Text="{x:Static local:MainViewModel.AppVersion}" AutomationProperties.Name="Phiên bản" />
+                                <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" Text="Ngày build" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" IsReadOnly="True" Text="{x:Static local:MainViewModel.BuildDate}" AutomationProperties.Name="Ngày build" />
+                                <TextBlock Grid.Row="2" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" Text="Tệp chạy" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" IsReadOnly="True" Text="{x:Static local:MainViewModel.CorePath}" AutomationProperties.Name="Tệp chạy" />
+                                <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" Text="Thư mục cấu hình" />
+                                <TextBox Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" IsReadOnly="True" Text="{x:Static local:MainViewModel.ConfigDir}" AutomationProperties.Name="Thư mục cấu hình" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <ui:Button Content="Mở thư mục cấu hình" Icon="{ui:SymbolIcon FolderOpen16}" Click="OnOpenConfigDir" />
+                                <ui:Button Margin="8,0,0,0" Content="Mở thư mục chứa app" Icon="{ui:SymbolIcon Folder16}" Click="OnOpenAppDir" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <ui:Button Content="Kiểm tra cập nhật" Icon="{ui:SymbolIcon ArrowSync16}" Click="OnCheckUpdate"
+                                           IsEnabled="{Binding UpdateIdle}" />
+                                <ui:Button Margin="8,0,0,0" Appearance="Primary" Icon="{ui:SymbolIcon ArrowDownload16}"
+                                           Content="{x:Static local:MainViewModel.UpdateButtonText}" Click="OnInstallUpdate"
+                                           IsEnabled="{Binding UpdateIdle}"
+                                           Visibility="{Binding HasUpdate, Converter={x:Static local:MainWindow.Visible}}" />
+                            </StackPanel>
+                            <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding UpdateStatus}"
+                                       AutomationProperties.LiveSetting="Polite" />
+                            <TextBox Margin="0,8,0,0" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="160"
+                                     VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Có gì mới"
+                                     Text="{Binding NewRelease.Notes, Mode=OneWay}"
+                                     Visibility="{Binding HasUpdate, Converter={x:Static local:MainWindow.Visible}}" />
+                        </StackPanel>
+
+                        <Border Style="{StaticResource Rule}" />
+
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="App làm gì trên máy" />
+                            <TextBlock TextWrapping="Wrap" LineHeight="18">
+                                • Đọc phím qua hook bàn phím của Windows chỉ để tra bảng phím đã gán - không ghi lại, không lưu phím bạn gõ.<LineBreak />
+                                • Di chuyển và bấm chuột bằng SendInput, như bàn phím ảo của Windows. Không cài hook chuột.<LineBreak />
+                                • Khi bật "Con trỏ vẽ cho Parsec": tạm thay con trỏ hệ thống bằng con trỏ trong suốt; tắt app là trả lại.<LineBreak />
+                                • Lõi không kết nối mạng. Cửa sổ cài đặt chỉ gọi GitHub (api.github.com) khi bạn bấm Kiểm tra cập nhật. Máy chủ MCP (WWKeyMouse.exe --mcp) chỉ trao đổi qua stdin/stdout với app gọi nó trên cùng máy.<LineBreak />
+                                • Tab Theo dõi chỉ chạy khi bấm Bắt đầu; nhật ký nằm trong bộ nhớ tới khi bạn xuất file.<LineBreak />
+                                • Chạy quyền admin: tác vụ "WWKeyMouse" trong Task Scheduler. Khởi động cùng Windows: khoá Run của tài khoản bạn.
+                            </TextBlock>
+                        </StackPanel>
+
+                        <Border Style="{StaticResource Rule}" />
+
+                        <StackPanel Style="{StaticResource Group}">
+                            <TextBlock Style="{StaticResource GroupTitle}" Text="Thành phần mã nguồn mở" />
+                            <TextBlock Style="{StaticResource Hint}" Margin="0"
+                                       Text=".NET (MIT) · WPF-UI (MIT) · CommunityToolkit.Mvvm (MIT) · CsWin32 (MIT)" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- Thanh nút -->
+        <Border Grid.Row="4" Padding="20,8" BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                Background="{DynamicResource LayerFillColorDefaultBrush}">
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Đóng" Click="OnCloseClick" />
+                <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Lưu (Ctrl+S)" Appearance="Primary"
+                           Icon="{ui:SymbolIcon Save16}" Command="{x:Static local:MainWindow.SaveCommand}" />
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button Content="Nhập file… (Ctrl+O)" Icon="{ui:SymbolIcon FolderOpen16}" Command="{x:Static local:MainWindow.ImportCommand}" />
+                    <ui:Button Margin="8,0,0,0" Content="Xuất file… (Ctrl+E)" Icon="{ui:SymbolIcon ArrowExportUp24}" Command="{x:Static local:MainWindow.ExportCommand}" />
+                    <ui:Button Margin="8,0,0,0" Content="Khôi phục mặc định" Click="OnResetDefaults" />
+                    <TextBlock Margin="20,0,0,0" VerticalAlignment="Center" Style="{StaticResource ColumnHead}"
+                               Text="Ctrl+Tab: chuyển tab" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

@@ -1,0 +1,45 @@
+# Đẩy tag vX.Y.Z (khớp <Version> trong csproj) ⇒ test, đóng gói, đăng GitHub Release kèm bộ cài + zip.
+# Nút "Kiểm tra cập nhật" trong app đọc releases/latest của repo này.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        run: dotnet test WWKeyMouse.Tests -c Release
+
+      - name: Đóng gói
+        shell: pwsh
+        run: ./WWKeyMouse/publish.ps1
+
+      - name: Đăng release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $v = $env:TAG.TrimStart('v')
+          $setup = "artifacts/WWKeyMouse-$v-setup.exe"
+          $zip = "artifacts/WWKeyMouse-$v-win-x64-portable.zip"
+          if (-not (Test-Path $setup)) { throw "Tag $env:TAG không khớp <Version> trong csproj (không thấy $setup)." }
+          # Ghi chú phát hành = nội dung tag có chú thích (git tag -a), không có thì lấy thông điệp commit.
+          $notes = git for-each-ref "refs/tags/$env:TAG" --format='%(contents)'
+          if (-not ($notes -join '').Trim()) { $notes = git log -1 --format=%B }
+          $notes | Set-Content notes.md -Encoding utf8
+          gh release create $env:TAG $setup $zip --title "WWKeyMouse $v" --notes-file notes.md

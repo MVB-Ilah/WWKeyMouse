@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Logic thuần (cấu hình, engine, phân xử xung đột) - KHÔNG gọi Win32 để test được và dùng chung cho
+    lõi AOT (WWKeyMouse) lẫn cửa sổ cài đặt WPF (WWKeyMouse.Settings).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+</Project>

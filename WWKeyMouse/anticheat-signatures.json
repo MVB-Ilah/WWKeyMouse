@@ -1,0 +1,15 @@
+﻿{
+  "_note": "Dấu hiệu phần mềm chống gian lận (§4.9.2). Đây là DỮ LIỆU, không phải hằng số trong mã nguồn: tên tệp/dịch vụ đổi theo phiên bản, nên sửa được tệp này mà không cần phát hành lại app. Tên viết THƯỜNG, không kèm '.exe'. Danh sách phải được đối chiếu lại bằng đo ở Spike S7.",
+  "signatures": [
+    { "displayName": "Easy Anti-Cheat", "processNames": [ "easyanticheat", "easyanticheat_eos", "start_protected_game" ], "serviceNames": [ "EasyAntiCheat", "EasyAntiCheat_EOS" ] },
+    { "displayName": "BattlEye", "processNames": [ "bedaisy", "beservice", "belauncher" ], "serviceNames": [ "BEService", "BEDaisy" ] },
+    { "displayName": "Vanguard (Riot)", "processNames": [ "vgc", "vgk", "vgtray" ], "serviceNames": [ "vgc", "vgk" ] },
+    { "displayName": "nProtect GameGuard", "processNames": [ "gameguard", "gamemon", "npggnt" ], "serviceNames": [ "npggsvc", "GameMon" ] },
+    { "displayName": "XIGNCODE3", "processNames": [ "xhunter", "xigncode", "xhunter1" ], "serviceNames": [ "xhunter1" ] },
+    { "displayName": "Tencent ACE", "processNames": [ "ace-base", "ace-game", "sguard", "sguard64" ], "serviceNames": [ "ACE-BASE", "ACE-GAME", "AntiCheatExpert Protection", "AntiCheatExpert Service" ] },
+    { "displayName": "miHoYo", "processNames": [ "mhyprot", "mhyprot2", "mhyprot3" ], "serviceNames": [ "mhyprot2", "mhyprot3" ] },
+    { "displayName": "Denuvo Anti-Cheat", "processNames": [ "denuvo-anti-cheat", "denuvoanticheat" ], "serviceNames": [ "denuvo-anti-cheat" ] },
+    { "displayName": "FACEIT AC / ESEA", "processNames": [ "faceitservice", "faceit", "eseadriver" ], "serviceNames": [ "FACEIT", "ESEADriver2" ] },
+    { "displayName": "PunkBuster", "processNames": [ "pnkbstra", "pnkbstrb" ], "serviceNames": [ "PnkBstrA", "PnkBstrB" ] }
+  ]
+}

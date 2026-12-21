@@ -1,0 +1,58 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Lõi chạy nền: Native AOT + Win32 thuần (CsWin32), KHÔNG WPF/WinForms.
+    Hook bàn phím toàn cục nằm trên đường đi của MỌI phím bấm trong hệ thống: không JIT, không GC pause
+    (callback không cấp phát) thì gõ phím không bao giờ khựng và Windows không gỡ hook vì quá hạn 300ms.
+    Cửa sổ cài đặt là exe riêng (WWKeyMouse.Settings), chỉ chạy khi mở.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <Version>1.1.0</Version>
+    <!-- Thông tin phiên bản đầy đủ: tab Thông tin đọc từ đây; exe thiếu thông tin này dễ bị diệt virus nghi ngờ. -->
+    <Product>WWKeyMouse</Product>
+    <Company>WWApp</Company>
+    <AssemblyTitle>WWKeyMouse - điều khiển chuột bằng bàn phím</AssemblyTitle>
+    <Description>Điều khiển chuột bằng bàn phím</Description>
+    <Copyright>© 2026 WWApp</Copyright>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Sinh từ IconArt (test AppIco_MatchesIconArt, WWKM_WRITE_ICO=1 để ghi lại). -->
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- NOTIFYICONDATAW có layout khác nhau theo kiến trúc: CsWin32 chỉ sinh khi ghim CPU. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <StackTraceSupport>false</StackTraceSupport>
+    <!-- Ít bộ nhớ thường trú: GC workstation, không chạy nền đồng thời, tự trả RAM về hệ điều hành. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <AutoreleasePoolSupport>false</AutoreleasePoolSupport>
+    <IlcGenerateStackTraceData>false</IlcGenerateStackTraceData>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.106">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WWKeyMouse.Shared\WWKeyMouse.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="NativeMethods.txt" />
+    <AdditionalFiles Include="NativeMethods.json" />
+    <!-- Dấu hiệu anti-cheat là DỮ LIỆU (bản sao từ app dịch WWDesktopTranslator khi tách repo); nhúng để exe chạy một mình. -->
+    <EmbeddedResource Include="anticheat-signatures.json" LogicalName="anticheat-signatures.json" />
+  </ItemGroup>
+
+</Project>

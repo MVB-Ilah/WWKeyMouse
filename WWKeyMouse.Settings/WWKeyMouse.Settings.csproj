@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Cửa sổ cài đặt - process riêng, chỉ chạy khi mở từ khay; đóng là thoát hẳn nên lúc không dùng
+    không tốn RAM. Lõi chạy nền (WWKeyMouse, Native AOT) không nạp WPF.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <Version>1.1.0</Version>
+    <Product>WWKeyMouse</Product>
+    <Company>WWApp</Company>
+    <AssemblyTitle>WWKeyMouse - cài đặt</AssemblyTitle>
+    <Description>Cửa sổ cài đặt WWKeyMouse</Description>
+    <Copyright>© 2026 WWApp</Copyright>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>WWKeyMouse.Settings</AssemblyName>
+    <RootNamespace>WWKeyMouse.Settings</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>..\WWKeyMouse\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <Resource Include="..\WWKeyMouse\app.ico" Link="app.ico" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WWKeyMouse.Shared\WWKeyMouse.Shared.csproj" />
+  </ItemGroup>
+
+</Project>
