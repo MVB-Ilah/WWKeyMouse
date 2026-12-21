@@ -39,6 +39,8 @@ jobs:
           $zip = "artifacts/WWKeyMouse-$v-win-x64-portable.zip"
           if (-not (Test-Path $setup)) { throw "Tag $env:TAG không khớp <Version> trong csproj (không thấy $setup)." }
           # Ghi chú phát hành = nội dung tag có chú thích (git tag -a), không có thì lấy thông điệp commit.
+          # actions/checkout ghi đè tag có chú thích thành tag nhẹ - lấy lại bản gốc trước khi đọc.
+          git fetch --force origin "refs/tags/$($env:TAG):refs/tags/$($env:TAG)"
           $notes = git for-each-ref "refs/tags/$env:TAG" --format='%(contents)'
           if (-not ($notes -join '').Trim()) { $notes = git log -1 --format=%B }
           $notes | Set-Content notes.md -Encoding utf8
