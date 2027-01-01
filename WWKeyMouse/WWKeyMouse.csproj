@@ -8,7 +8,7 @@
   -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <!-- Thông tin phiên bản đầy đủ: tab Thông tin đọc từ đây; exe thiếu thông tin này dễ bị diệt virus nghi ngờ. -->
     <Product>WWKeyMouse</Product>
     <Company>WWApp</Company>
@@ -53,6 +53,12 @@
     <AdditionalFiles Include="NativeMethods.json" />
     <!-- Dấu hiệu anti-cheat là DỮ LIỆU (bản sao từ app dịch WWDesktopTranslator khi tách repo); nhúng để exe chạy một mình. -->
     <EmbeddedResource Include="anticheat-signatures.json" LogicalName="anticheat-signatures.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ngưỡng dọn rác gen0 mặc định bám cache L3 (~16 MB trên CPU nhiều cache) nên RAM phình tới đó dù heap sống rất nhỏ.
+         Trần 32 MB kéo ngưỡng xuống. Gen0Size/ConserveMemory trong csproj không có tác dụng với AOT (đã đo). -->
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimit" Value="33554432" />
   </ItemGroup>
 
 </Project>
